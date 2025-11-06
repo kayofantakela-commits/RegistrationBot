@@ -52,6 +52,9 @@ async def send_welcome(message: types.Message):
 # =============================================
 @dp.message(F.photo)
 async def handle_payment_proof(message: types.Message):
+    if not message.from_user:
+        return
+    
     user = message.from_user
     caption = (
         f"💵 *New Payment Proof Received*\n"
@@ -59,7 +62,10 @@ async def handle_payment_proof(message: types.Message):
         f"🆔 User ID: `{user.id}`\n\n"
         f"Sent by: @{user.username if user.username else 'No username'}"
     )
-    await bot.forward_message(chat_id=ADMIN_ID, from_chat_id=message.chat.id, message_id=message.message_id)
+    
+    # Forward the photo to admin
+    await message.forward(chat_id=ADMIN_ID)
+    # Send caption separately
     await bot.send_message(ADMIN_ID, caption, parse_mode="Markdown")
 
     await message.reply(
