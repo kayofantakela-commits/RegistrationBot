@@ -10,9 +10,9 @@ import asyncio
 # =============================================
 # CONFIGURATION
 # =============================================
-TOKEN = "8210383932:AAH6do8oGCrwxWCGOvOCpBqGkzGTaBP02uA"  # <-- Replace this with your BotFather token
-ADMIN_ID = 6736339513                # Your Telegram ID (Dani)
-CHANNEL_LINK = "https://t.me/+S5PLBvioLzNmN2Q0"  # Replace with your private channel link
+TOKEN = "8210383932:AAH6do8oGCrwxWCGOvOCpBqGkzGTaBP02uA"
+ADMIN_ID = 6736339513
+CHANNEL_LINK = "https://t.me/+S5PLBvioLzNmN2Q0"
 PRICE = 100
 PAYMENT_METHOD = "Telebirr"
 PAYMENT_DETAILS = "Telebirr Name: Daniel T.\nPhone: 0929158872"
@@ -31,7 +31,7 @@ async def send_welcome(message: types.Message):
     text = (
         "👋 ሰላም *{name}!* \n\n"
         "Welcome to *Jimma Freshman Resource Hub!* 🎓\n\n"
-        "Here you’ll find:\n"
+        "Here you'll find:\n"
         "📘 Lecture Notes\n"
         "🧾 Past Exams\n"
         "📚 Reference Books\n"
@@ -55,7 +55,6 @@ async def handle_payment_proof(message: types.Message):
         f"🆔 User ID: `{user.id}`\n\n"
         f"Sent by: @{user.username if user.username else 'No username'}"
     )
-    # Forward image to admin
     await message.forward_to(ADMIN_ID)
     await bot.send_message(ADMIN_ID, caption, parse_mode="Markdown")
 
@@ -72,20 +71,23 @@ async def approve_user(message: types.Message):
     if message.from_user.id != ADMIN_ID:
         return
 
-    args = message.text.split(maxsplit=1)[1] if len(message.text.split()) > 1 else None
-    if not args:
+    parts = message.text.split()
+    if len(parts) < 2:
         await message.reply("⚠️ Usage: /approve <user_id>")
         return
 
     try:
-        user_id = int(args)
+        user_id = int(parts[1])
         await bot.send_message(
             user_id,
             f"🎉 Your payment has been verified!\n\n"
-            f"Here’s your exclusive access link:\n👉 {CHANNEL_LINK}\n\n"
-            "Welcome to the *Jimma Freshman Resource Hub!* 📚"
+            f"Here's your exclusive access link:\n👉 {CHANNEL_LINK}\n\n"
+            "Welcome to the *Jimma Freshman Resource Hub!* 📚",
+            parse_mode="Markdown"
         )
         await message.reply(f"✅ Access granted to user {user_id}")
+    except ValueError:
+        await message.reply("❌ Error: Invalid user ID. Please provide a numeric ID.")
     except Exception as e:
         await message.reply(f"❌ Error: {e}")
 
