@@ -5,6 +5,7 @@
 
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import Command
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 import asyncio
 import os
 
@@ -65,15 +66,54 @@ async def handle_payment_proof(message: types.Message):
         f"Sent by: {username_text}"
     )
     
+    # Create inline keyboard with approve button
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="✅ Approve User", callback_data=f"approve_{user.id}")]
+    ])
+    
     # Forward the photo to admin
     await message.forward(chat_id=ADMIN_ID)
-    # Send caption separately
-    await bot.send_message(ADMIN_ID, caption, parse_mode="HTML")
+    # Send caption with approve button
+    await bot.send_message(ADMIN_ID, caption, parse_mode="HTML", reply_markup=keyboard)
 
     await message.reply(
         "✅ Your payment screenshot has been sent for verification.\n"
         "Please wait while the admin confirms your payment."
     )
+
+# =============================================
+# BUTTON CALLBACK HANDLER
+# =============================================
+@dp.callback_query(F.data.startswith("approve_"))
+async def approve_button_callback(callback: types.CallbackQuery):
+    if callback.from_user.id != ADMIN_ID:
+        await callback.answer("⛔ You are not authorized!", show_alert=True)
+        return
+    
+    # Extract user_id from callback data
+    user_id = int(callback.data.split("_")[1])
+    
+    try:
+        # Send approval message to user
+        await bot.send_message(
+            user_id,
+            f"🎉 Your payment has been verified!\n\n"
+            f"Here's your exclusive access link:\n👉 {CHANNEL_LINK}\n\n"
+            "Welcome to the *Jimma Freshman Resource Hub!* 📚",
+            parse_mode="Markdown"
+        )
+        
+        # Update the button message to show it was approved
+        await callback.message.edit_text(
+            callback.message.text + "\n\n✅ <b>APPROVED</b>",
+            parse_mode="HTML"
+        )
+        
+        # Notify admin
+        await callback.answer("✅ User approved successfully!", show_alert=True)
+        
+    except Exception as e:
+        await callback.answer(f"❌ Error: {e}", show_alert=True)
 
 # =============================================
 # ADMIN APPROVAL COMMAND
