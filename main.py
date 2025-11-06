@@ -6,11 +6,15 @@
 from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import Command
 import asyncio
+import os
 
 # =============================================
 # CONFIGURATION
 # =============================================
-TOKEN = "8210383932:AAH6do8oGCrwxWCGOvOCpBqGkzGTaBP02uA"
+TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+if not TOKEN:
+    raise ValueError("TELEGRAM_BOT_TOKEN environment variable is required")
+
 ADMIN_ID = 6736339513
 CHANNEL_LINK = "https://t.me/+S5PLBvioLzNmN2Q0"
 PRICE = 100
@@ -55,7 +59,7 @@ async def handle_payment_proof(message: types.Message):
         f"🆔 User ID: `{user.id}`\n\n"
         f"Sent by: @{user.username if user.username else 'No username'}"
     )
-    await message.forward_to(ADMIN_ID)
+    await bot.forward_message(chat_id=ADMIN_ID, from_chat_id=message.chat.id, message_id=message.message_id)
     await bot.send_message(ADMIN_ID, caption, parse_mode="Markdown")
 
     await message.reply(
