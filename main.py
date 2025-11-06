@@ -56,17 +56,19 @@ async def handle_payment_proof(message: types.Message):
         return
     
     user = message.from_user
+    username_text = f"@{user.username}" if user.username else "No username"
+    
     caption = (
-        f"💵 *New Payment Proof Received*\n"
+        f"💵 <b>New Payment Proof Received</b>\n"
         f"👤 Name: {user.full_name}\n"
-        f"🆔 User ID: `{user.id}`\n\n"
-        f"Sent by: @{user.username if user.username else 'No username'}"
+        f"🆔 User ID: <code>{user.id}</code>\n\n"
+        f"Sent by: {username_text}"
     )
     
     # Forward the photo to admin
     await message.forward(chat_id=ADMIN_ID)
     # Send caption separately
-    await bot.send_message(ADMIN_ID, caption, parse_mode="Markdown")
+    await bot.send_message(ADMIN_ID, caption, parse_mode="HTML")
 
     await message.reply(
         "✅ Your payment screenshot has been sent for verification.\n"
