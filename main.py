@@ -3,8 +3,8 @@
 # Creator: Dani
 # =============================================
 
-from aiogram import Bot, Dispatcher, types
-from aiogram.utils import executor
+from aiogram import Bot, Dispatcher, types, F
+from aiogram.filters import Command
 import asyncio
 
 # =============================================
@@ -21,12 +21,12 @@ PAYMENT_DETAILS = "Telebirr Name: Daniel T.\nPhone: 0929158872"
 # SETUP
 # =============================================
 bot = Bot(token=TOKEN)
-dp = Dispatcher(bot)
+dp = Dispatcher()
 
 # =============================================
 # START COMMAND
 # =============================================
-@dp.message_handler(commands=['start'])
+@dp.message(Command("start"))
 async def send_welcome(message: types.Message):
     text = (
         "👋 ሰላም *{name}!* \n\n"
@@ -46,7 +46,7 @@ async def send_welcome(message: types.Message):
 # =============================================
 # PAYMENT PROOF HANDLER
 # =============================================
-@dp.message_handler(content_types=['photo'])
+@dp.message(F.photo)
 async def handle_payment_proof(message: types.Message):
     user = message.from_user
     caption = (
@@ -56,7 +56,7 @@ async def handle_payment_proof(message: types.Message):
         f"Sent by: @{user.username if user.username else 'No username'}"
     )
     # Forward image to admin
-    await message.forward(ADMIN_ID)
+    await message.forward_to(ADMIN_ID)
     await bot.send_message(ADMIN_ID, caption, parse_mode="Markdown")
 
     await message.reply(
@@ -67,12 +67,12 @@ async def handle_payment_proof(message: types.Message):
 # =============================================
 # ADMIN APPROVAL COMMAND
 # =============================================
-@dp.message_handler(commands=['approve'])
+@dp.message(Command("approve"))
 async def approve_user(message: types.Message):
     if message.from_user.id != ADMIN_ID:
         return
 
-    args = message.get_args()
+    args = message.text.split(maxsplit=1)[1] if len(message.text.split()) > 1 else None
     if not args:
         await message.reply("⚠️ Usage: /approve <user_id>")
         return
@@ -92,6 +92,9 @@ async def approve_user(message: types.Message):
 # =============================================
 # RUN THE BOT
 # =============================================
-if __name__ == "__main__":
+async def main():
     print("🤖 Bot is running...")
-    executor.start_polling(dp, skip_updates=True)
+    await dp.start_polling(bot, skip_updates=True)
+
+if __name__ == "__main__":
+    asyncio.run(main())
