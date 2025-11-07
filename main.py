@@ -8,6 +8,7 @@ from aiogram.filters import Command
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 import asyncio
 import os
+from keep_alive import keep_alive
 
 # =============================================
 # CONFIGURATION
@@ -158,6 +159,7 @@ async def approve_user(message: types.Message):
 # RUN THE BOT
 # =============================================
 async def main():
+    keep_alive()
     print("🤖 Bot is running...")
     await dp.start_polling(bot, skip_updates=True)
 
