@@ -105,6 +105,8 @@ async def approve_button_callback(callback: types.CallbackQuery):
         await bot.send_message(
             user_id,
             f"🎉 Your payment has been verified!\n\n"
+            f"Congratulations! You are lucky to get this incredible package. "
+            f"Share it with someone who is one step back from the success like you.\n\n"
             f"Here's your exclusive access link:\n👉 {CHANNEL_LINK}\n\n"
             "Welcome to the *Jimma Freshman Resource Hub!* 📚",
             parse_mode="Markdown"
@@ -140,6 +142,8 @@ async def approve_user(message: types.Message):
         await bot.send_message(
             user_id,
             f"🎉 Your payment has been verified!\n\n"
+            f"Congratulations! You are lucky to get this incredible package. "
+            f"Share it with someone who is one step back from the success like you.\n\n"
             f"Here's your exclusive access link:\n👉 {CHANNEL_LINK}\n\n"
             "Welcome to the *Jimma Freshman Resource Hub!* 📚",
             parse_mode="Markdown"
