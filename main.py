@@ -9,7 +9,6 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 import asyncio
 import os
 from keep_alive import keep_alive
-
 # =============================================
 # CONFIGURATION
 # =============================================
@@ -20,8 +19,20 @@ if not TOKEN:
 ADMIN_ID = 6736339513
 CHANNEL_LINK = "https://t.me/+S5PLBvioLzNmN2Q0"
 PRICE = 100
-PAYMENT_METHOD = "Telebirr"
-PAYMENT_DETAILS = "Telebirr Name: Daniel T.\nPhone: 0929158872"
+
+# PAYMENT METHODS CONFIGURATION
+PAYMENT_METHODS = {
+    "cbe": {
+        "bank": "CBE (Commercial Bank of Ethiopia)",
+        "name": "Daniel Takela",
+        "account": "1000478987459"
+    },
+    "awash": {
+        "bank": "Awash Bank", 
+        "name": "Daniel Takela",
+        "account": "013201440271"
+    }
+}
 
 # =============================================
 # SETUP
@@ -34,6 +45,13 @@ dp = Dispatcher()
 # =============================================
 @dp.message(Command("start"))
 async def send_welcome(message: types.Message):
+    payment_options = "\n".join([
+        f"🏦 {method['bank']}\n"
+        f"   👤 Name: {method['name']}\n"
+        f"   📊 Account: {method['account']}\n"
+        for method in PAYMENT_METHODS.values()
+    ])
+    
     text = (
         "👋 ሰላም *{name}!* \n\n"
         "Welcome to *Jimma Freshman Resource Hub!* 🎓\n\n"
@@ -49,12 +67,53 @@ async def send_welcome(message: types.Message):
         "👨‍💻 Experience from senior students\n"
         "🧮 Grade Calculator system\n"
         "🔏 And to access the resources, you need to pay a small fee.\n\n"
-        f"💰 Access fee: *{PRICE} birr*\n"
-        f"💳 Payment Method: *{PAYMENT_METHOD}*\n\n"
-        f"➡️ Pay using the following details:\n{PAYMENT_DETAILS}\n\n"
-        "📸 After payment, send a *screenshot of your Telebirr payment* here."
+        f"💰 Access fee: *{PRICE} birr*\n\n"
+        "💳 *Payment Methods:*\n\n"
+        f"{payment_options}\n\n"
+        "💡 *Tip:* Use /payment to easily copy bank details\n\n"
+        "📸 After payment, send a *screenshot of your bank receipt* here."
     ).format(name=message.from_user.first_name)
     await message.answer(text, parse_mode="Markdown")
+
+# =============================================
+# PAYMENT METHODS COMMAND
+# =============================================
+@dp.message(Command("payment"))
+async def show_payment_methods(message: types.Message):
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🏦 CBE Bank", callback_data="bank_cbe")],
+        [InlineKeyboardButton(text="🏦 Awash Bank", callback_data="bank_awash")]
+    ])
+    
+    await message.answer(
+        "💳 *Choose Your Preferred Bank:*\n\n"
+        f"💰 Amount: *{PRICE} birr*",
+        reply_markup=keyboard,
+        parse_mode="Markdown"
+    )
+
+# =============================================
+# BANK SELECTION HANDLER
+# =============================================
+@dp.callback_query(F.data.startswith("bank_"))
+async def send_bank_details(callback: types.CallbackQuery):
+    bank_type = callback.data.split("_")[1]
+    bank = PAYMENT_METHODS.get(bank_type)
+    
+    if not bank:
+        await callback.answer("❌ Bank not found!", show_alert=True)
+        return
+    
+    bank_details = (
+        f"🏦 *{bank['bank']}*\n\n"
+        f"👤 Account Name: *{bank['name']}*\n"
+        f"📊 Account Number: *{bank['account']}*\n"
+        f"💰 Amount: *{PRICE} birr*\n\n"
+        "📸 After payment, please send the receipt screenshot here for verification."
+    )
+    
+    await callback.message.answer(bank_details, parse_mode="Markdown")
+    await callback.answer()
 
 # =============================================
 # PAYMENT PROOF HANDLER
